@@ -16,4 +16,5 @@ dependencies {
     implementation "org.libtorrent4j:libtorrent4j:$lt"
     implementation "org.libtorrent4j:libtorrent4j-android-arm64:$lt"
     implementation "org.libtorrent4j:libtorrent4j-android-arm:$lt"
+    implementation "org.libtorrent4j:libtorrent4j-android-x86_64:$lt"
 }
