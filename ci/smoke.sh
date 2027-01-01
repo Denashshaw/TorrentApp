@@ -10,15 +10,17 @@ adb shell am start -W -n $P/.MainActivity
 sleep 8
 PID1=$(adb shell pidof $P); echo "PID after launch: $PID1"
 adb shell "am start -a android.intent.action.VIEW -d '$M' $P"
+shot() { echo "SHOT $1 $(adb exec-out screencap -p | base64 -w0)"; }
 for i in $(seq 1 12); do
-  sleep 10
-  echo "--- t=$((i*10))s pid=$(adb shell pidof $P)"
-  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
-  adb shell cat /sdcard/u.xml | grep -oE 'text="[^"]{12,}"' 
+  sleep 5; echo "--- t=$((i*5))s pid=$(adb shell pidof $P)"
+  case $i in 1|4|12) shot $i;; esac
 done
 PID2=$(adb shell pidof $P)
 adb shell ls -lR /sdcard/Download/Torrents
-echo "=== CRASH LOG"; adb logcat -d -b crash | tail -120
-echo "=== APP LOG"; adb logcat -d | grep -E "AndroidRuntime|libc  |DEBUG  |ActivityManager.*$P" | tail -80
-echo "PID1=$PID1 PID2=$PID2"
-[ -n "$PID1" ] && [ "$PID1" = "$PID2" ]
+echo "=== RESTART"
+adb shell am force-stop $P; sleep 2
+adb shell am start -W -n $P/.MainActivity; sleep 20
+PID3=$(adb shell pidof $P); sleep 10; PID4=$(adb shell pidof $P); shot restart
+echo "=== CRASH LOG"; adb logcat -d -b crash | head -40
+echo "PID1=$PID1 PID2=$PID2 PID3=$PID3 PID4=$PID4"
+[ -n "$PID1" ] && [ "$PID1" = "$PID2" ] && [ -n "$PID3" ] && [ "$PID3" = "$PID4" ]
