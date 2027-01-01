@@ -110,17 +110,39 @@ public class MainActivity extends Activity {
             rows.setNotifyOnChange(false);
             rows.clear();
             for (TorrentHandle h : TorrentService.TORRENTS) {
-                if (!h.isValid()) continue;
-                TorrentStatus s = h.status();
-                shown.add(h);
-                rows.add(String.format(Locale.US, "%s\n%.1f%%  %s\nDown %.2f MB/s  Up %.2f MB/s  Peers %d",
-                        s.name(), s.progress() * 100, s.state(),
-                        s.downloadPayloadRate() / 1e6, s.uploadPayloadRate() / 1e6, s.numPeers()));
+                try {
+                    if (!h.isValid()) continue;
+                    TorrentStatus s = h.status();
+                    String title = h.getName();
+                    String name = title == null || title.isEmpty() ? "Magnet link" : title;
+                    String state = s.errorCode().isError() ? "Error: " + s.errorCode().getMessage()
+                            : label(s);
+                    String row = String.format(Locale.US,
+                            "%s\n%.1f%%  %s\nDown %.2f MB/s  Up %.2f MB/s  Peers %d",
+                            name, s.progress() * 100, state,
+                            s.downloadPayloadRate() / 1e6, s.uploadPayloadRate() / 1e6, s.numPeers());
+                    shown.add(h);
+                    rows.add(row);
+                } catch (RuntimeException ignored) {
+                    // The torrent was removed while it was being read.
+                }
             }
             rows.notifyDataSetChanged();
             ui.postDelayed(this, 1000);
         }
     };
+
+    private static String label(TorrentStatus s) {
+        switch (s.state()) {
+            case DOWNLOADING_METADATA: return "Finding peers";
+            case DOWNLOADING: return "Downloading";
+            case FINISHED: return "Finished";
+            case SEEDING: return "Seeding";
+            case CHECKING_FILES:
+            case CHECKING_RESUME_DATA: return "Checking files";
+            default: return "Starting";
+        }
+    }
 
     private void addMagnet(String uri) {
         if (TorrentService.instance == null || !uri.startsWith("magnet:")) {
@@ -146,6 +168,7 @@ public class MainActivity extends Activity {
 
     private void menu(TorrentHandle h) {
         new AlertDialog.Builder(this).setItems(new String[]{"Pause", "Resume", "Remove (keep files)"}, (d, which) -> {
+            if (!h.isValid()) return;
             if (which == 0) { h.unsetFlags(TorrentFlags.AUTO_MANAGED); h.pause(); }
             else if (which == 1) { h.setFlags(TorrentFlags.AUTO_MANAGED); h.resume(); }
             else if (TorrentService.instance != null) TorrentService.instance.remove(h);

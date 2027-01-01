@@ -62,8 +62,12 @@ public class TorrentService extends Service {
                 if (a instanceof AddTorrentAlert) {
                     AddTorrentAlert add = (AddTorrentAlert) a;
                     if (add.error().isError()) { lastError = add.error().getMessage(); return; }
-                    TORRENTS.add(add.handle());
-                    add.handle().resume();
+                    // The alert's handle points into memory that is freed right after this
+                    // callback. Look up a handle we own; using the original later crashes.
+                    TorrentHandle h = session.find(add.handle().infoHash());
+                    if (h == null) return;
+                    TORRENTS.add(h);
+                    h.resume();
                 }
             }
         });
