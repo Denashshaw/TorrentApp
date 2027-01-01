@@ -21,6 +21,15 @@ echo "=== RESTART"
 adb shell am force-stop $P; sleep 2
 adb shell am start -W -n $P/.MainActivity; sleep 20
 PID3=$(adb shell pidof $P); sleep 10; PID4=$(adb shell pidof $P); shot restart
+echo "=== REMOVE, THEN PASTE LINK AND TAP ADD"
+adb shell input tap 160 300; sleep 2; shot menu
+adb shell input keyevent DPAD_DOWN DPAD_DOWN DPAD_DOWN; sleep 1; shot menu2
+adb shell input keyevent ENTER; sleep 4; shot removed
+adb shell input tap 160 104; sleep 2
+adb shell "input text '$M'"; sleep 2
+adb shell input tap 160 150; sleep 15
+adb shell input keyevent BACK; sleep 3; shot pasted
+PID4=$(adb shell pidof $P)
 echo "=== CRASH LOG"; adb logcat -d -b crash | head -40
 echo "PID1=$PID1 PID2=$PID2 PID3=$PID3 PID4=$PID4"
 [ -n "$PID1" ] && [ "$PID1" = "$PID2" ] && [ -n "$PID3" ] && [ "$PID3" = "$PID4" ]

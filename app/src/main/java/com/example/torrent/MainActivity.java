@@ -113,7 +113,8 @@ public class MainActivity extends Activity {
                 try {
                     if (!h.isValid()) continue;
                     TorrentStatus s = h.status();
-                    String name = s.name().isEmpty() ? "Magnet link" : s.name();
+                    String title = h.getName();
+                    String name = title == null || title.isEmpty() ? "Magnet link" : title;
                     String state = s.errorCode().isError() ? "Error: " + s.errorCode().getMessage()
                             : label(s);
                     String row = String.format(Locale.US,
