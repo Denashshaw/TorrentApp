@@ -63,10 +63,9 @@ public class TorrentService extends Service {
                     AddTorrentAlert add = (AddTorrentAlert) a;
                     if (add.error().isError()) { lastError = add.error().getMessage(); return; }
                     // The alert's handle points into memory that is freed right after this
-                    // callback, so keep our own copy. Using the original later is a native crash.
-                    TorrentHandle h = new TorrentHandle(
-                            new org.libtorrent4j.swig.torrent_handle(add.handle().swig()));
-                    if (!h.isValid()) return;
+                    // callback. Look up a handle we own; using the original later crashes.
+                    TorrentHandle h = session.find(add.handle().infoHash());
+                    if (h == null) return;
                     TORRENTS.add(h);
                     h.resume();
                 }
