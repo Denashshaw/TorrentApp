@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.example.torrent'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.example.torrent'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    def lt = '2.1.0-39'
+    implementation "org.libtorrent4j:libtorrent4j:$lt"
+    implementation "org.libtorrent4j:libtorrent4j-android-arm64:$lt"
+    implementation "org.libtorrent4j:libtorrent4j-android-arm:$lt"
+}
